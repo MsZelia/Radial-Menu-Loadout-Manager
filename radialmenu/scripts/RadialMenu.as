@@ -110,9 +110,9 @@ package
       
       protected var ButtonHintInspectItem:BSButtonHintData = new BSButtonHintData("$INSPECT","X","PSN_R3","Xenon_R3",1,null);
       
-      protected var ButtonHintCustomizePetItem:BSButtonHintData = new BSButtonHintData("$CUSTOMIZE","R","PSN_Y","Xenon_Y",1,null);
+      protected var ButtonHintCustomizePetItem:BSButtonHintData = new BSButtonHintData("$CUSTOMIZE","Y","PSN_Y","Xenon_Y",1,null);
       
-      protected var ButtonHintEditNameItem:BSButtonHintData = new BSButtonHintData("$EDIT_NAME","N","PSN_R3","Xenon_R3",1,null);
+      protected var ButtonHintEditNameItem:BSButtonHintData = new BSButtonHintData("$EDIT_NAME","N","PSN_L3","Xenon_L3",1,null);
       
       protected var ButtonHintSwitchWheelItem:BSButtonHintData = new BSButtonHintData("$SHOW_COMMAND_WHEEL","E","PSN_X","Xenon_X",1,null);
       
@@ -226,6 +226,11 @@ package
          this.OuterRing.keyboardType = uiKeyboard;
       }
       
+      private function shouldShowMouseScrollHint() : Boolean
+      {
+         return uiController == PlatformChangeEvent.PLATFORM_PC_KB_MOUSE && !this.showInventory && this.selectedMenuIndex != MENU_ID_WORLD_PET_DIRECT && this.selectedMenuIndex != MENU_ID_WORLD_PET_REMOTE;
+      }
+      
       private function updateButtonBar() : void
       {
          var _loc1_:Boolean = false;
@@ -246,6 +251,7 @@ package
          this.ButtonHintExpand.ButtonVisible = false;
          this.ButtonHintSlotItem.ButtonVisible = false;
          this.ButtonHintInspectItem.ButtonVisible = false;
+         this.ButtonHintNavigate.ButtonVisible = true;
          if(this.selectedMenuIndex == MENU_ID_EMOTES)
          {
             _loc1_ = this.InnerRing.selectedEntry ? Boolean(this.InnerRing.selectedEntry.data.expandable) : false;
@@ -281,21 +287,27 @@ package
          }
          else if(this.selectedMenuIndex == MENU_ID_WORLD_PET_REMOTE)
          {
+            this.ButtonHintNavigate.ButtonVisible = false;
             this.ButtonHintCustomizePetItem.ButtonVisible = true;
             this.ButtonHintCustomizePetItem.ButtonText = "$CUSTOMIZE";
             this.ButtonHintEditNameItem.ButtonVisible = true;
             this.ButtonHintEditNameItem.ButtonText = "$EDIT_NAME";
             this.ButtonHintSwitchWheelItem.ButtonVisible = true;
             this.ButtonHintSwitchWheelItem.ButtonText = "$SHOW_EMOTE_WHEEL";
+            this.ButtonHintInspectItem.ButtonVisible = true;
+            this.ButtonHintInspectItem.ButtonText = "$OPEN_PET_PROGRESSION";
          }
          else if(this.selectedMenuIndex == MENU_ID_WORLD_PET_DIRECT)
          {
+            this.ButtonHintNavigate.ButtonVisible = false;
             this.ButtonHintCustomizePetItem.ButtonVisible = true;
             this.ButtonHintCustomizePetItem.ButtonText = "$CUSTOMIZE";
             this.ButtonHintEditNameItem.ButtonVisible = true;
             this.ButtonHintEditNameItem.ButtonText = "$EDIT_NAME";
+            this.ButtonHintInspectItem.ButtonVisible = true;
+            this.ButtonHintInspectItem.ButtonText = "$OPEN_PET_PROGRESSION";
          }
-         this.ButtonHintMouseScrollNavigate.ButtonVisible = uiController == PlatformChangeEvent.PLATFORM_PC_KB_MOUSE && !this.showInventory;
+         this.ButtonHintMouseScrollNavigate.ButtonVisible = this.shouldShowMouseScrollHint();
       }
       
       public function updateDpad(param1:int) : *
@@ -306,12 +318,10 @@ package
             case MENU_ID_PET_EMOTES:
                _loc2_ = "left";
                this.radialTab.tabText_tf.text = "$EMOTES_PET";
-               this.ButtonHintInspectItem.ButtonVisible = false;
                break;
             case MENU_ID_WORLD_PET_DIRECT:
                _loc2_ = "right";
                this.radialTab.tabText_tf.text = "$WORLD_PET_COMMANDS";
-               this.ButtonHintInspectItem.ButtonVisible = false;
                break;
             case MENU_ID_FAVORITES:
                _loc2_ = "up";
@@ -564,7 +574,7 @@ package
          var _loc1_:Boolean = uiController == PlatformChangeEvent.PLATFORM_PC_KB_MOUSE && this.selectedMenuIndex == MENU_ID_FAVORITES;
          this.InnerRing.showKeyLabels = _loc1_;
          this.OuterRing.showKeyLabels = _loc1_;
-         this.ButtonHintMouseScrollNavigate.ButtonVisible = uiController == PlatformChangeEvent.PLATFORM_PC_KB_MOUSE && !this.showInventory;
+         this.ButtonHintMouseScrollNavigate.ButtonVisible = this.shouldShowMouseScrollHint();
       }
       
       public function onAdded(param1:Event) : void
